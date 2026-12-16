@@ -228,12 +228,9 @@ td,th{padding:13px 18px}
 @keyframes cflow{to{stroke-dashoffset:-20}}
 @media print{.cdet{display:none!important}}
 /* tarjetas que se giran */
-.fw .ff.cd{padding:20px 28px 18px;display:block}.q4 .fb{border-top-color:var(--rojo)}.q4 .fbi .m{border-left-color:var(--rojo)}.q4 .fbi .k{color:#c22f2a}#stage .q4 .fc::after{border-bottom-color:var(--rojo)}#stage .q4 .fc.seen::after{border-bottom-color:var(--lila)}
+.fw .ff.cd{padding:20px 28px 18px;display:block}.q4 .fb{border-top-color:var(--rojo)}.q4 .fbi .m{border-left-color:var(--rojo)}.q4 .fbi .k{color:#c22f2a}
 #stage .fc{cursor:pointer;position:relative;transition:box-shadow .2s;outline:none}
-#stage .fc::after{content:"";position:absolute;right:0;bottom:0;border:solid transparent;border-width:0 0 20px 20px;border-bottom-color:var(--petroleo);transition:border-width .2s}
-#stage .fc:hover,#stage .fc:focus-visible{box-shadow:inset 0 0 0 4px var(--cielo)}
-#stage .fc:hover::after{border-width:0 0 32px 32px}
-#stage .fc.seen::after{border-bottom-color:var(--lila)}
+#stage .fc:focus-visible{box-shadow:inset 0 0 0 4px var(--cielo)}
 .fsh{position:absolute;inset:0;z-index:6;background:#22384f66;opacity:0;pointer-events:none;transition:opacity .35s}
 .fsh.open{opacity:1;pointer-events:auto}
 .fw{position:absolute;inset:0;z-index:7;perspective:2600px;pointer-events:none;display:none}
@@ -249,9 +246,8 @@ td,th{padding:13px 18px}
 .fbi .m{margin-top:22px;background:var(--papel);border-left:8px solid var(--petroleo);padding:16px 24px;font-size:29px;line-height:1.36}
 .fbi .m b{display:block;font-size:25px;color:var(--azul)}
 .fbi .r{display:flex;justify-content:space-between;margin-top:18px;font-size:24px;color:var(--azul)}
-.fhint{position:absolute;right:128px;font-size:24px;color:var(--azul)}
 @media (prefers-reduced-motion:reduce){.fk.go{transition:none}}
-@media print{.fsh,.fw,.fhint{display:none!important}}
+@media print{.fsh,.fw{display:none!important}}
 /* modelo por capas */
 .capm iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--papel)}
 #stage .capm.max{left:0;top:0;width:1920px;height:985px;z-index:8}
@@ -2053,16 +2049,15 @@ let flipClose=()=>{};
  const rect=(sc,e)=>{const a=sc.getBoundingClientRect(),b=e.getBoundingClientRect(),z=a.width/1920;return{x:(b.left-a.left)/z,y:(b.top-a.top)/z,w:b.width/z,h:b.height/z}};
  Object.entries(F).forEach(([id,rows])=>{const sc=document.querySelector('#stage>#'+id);if(!sc)return;
   const tr=[...sc.querySelectorAll('tr')],T=tr.length>0,cds=[...sc.querySelectorAll('.cards .cd')],heads=T?[...tr[0].children].map(x=>x.textContent):[];
-  const sh=document.createElement('div'),fw=document.createElement('div'),src=sc.querySelector('.src,.note');sh.className='fsh';fw.className='fw';sc.append(sh,fw);
-  const hint=document.createElement('p');hint.className='fhint';hint.textContent=T?'Clic en una casilla para girarla':'Clic en una tarjeta para girarla';if(T){src.style.position='relative';hint.style.cssText='right:0;top:0';src.appendChild(hint)}else{hint.style.top='104px';hint.style.right='200px';sc.appendChild(hint)}
+  const sh=document.createElement('div'),fw=document.createElement('div');sh.className='fsh';fw.className='fw';sc.append(sh,fw);
   const cell=(r,c)=>T?tr[r+1].children[c+1]:cds[c],nm=e=>T?e.textContent:e.querySelector('h3').textContent;
   const open=(r,c)=>{close(true);const e=cell(r,c),d=rows[r][c],a=rect(sc,e),k=document.createElement('div');k.className='fk';
-   k.innerHTML=`<div class="ff"></div><div class="fb"><div class="fbi"><p class="k">${T?tr[r+1].children[0].textContent+' · '+heads[c+1]:e.querySelector('.k').textContent}</p><h3>${nm(e)}</h3><p class="s">${d[0]}</p><div class="m"><b>${T?'Con mi problema de investigación':'En mi tesis'}</b>${d[1]}</div><p class="r"><span>${d[2]}</span><span>Clic para volver</span></p></div></div>`;
+   k.innerHTML=`<div class="ff"></div><div class="fb"><div class="fbi"><p class="k">${T?tr[r+1].children[0].textContent+' · '+heads[c+1]:e.querySelector('.k').textContent}</p><h3>${nm(e)}</h3><p class="s">${d[0]}</p><div class="m"><b>${T?'Con mi problema de investigación':'En mi tesis'}</b>${d[1]}</div><p class="r"><span>${d[2]}</span></p></div></div>`;
    const f=k.firstChild;if(T){f.textContent=e.textContent;f.style.background=getComputedStyle(tr[r+1]).backgroundColor}else{f.className='ff cd';f.innerHTML=e.innerHTML}
    fw.style.display='block';fw.appendChild(k);size(k,a);k.offsetWidth;
    const W=1080,H=k.querySelector('.fbi').offsetHeight+10;
    const x=Math.max(128,Math.min(1792-W,a.x+a.w/2-W/2)),y=Math.max(150,Math.min(935-H,a.y+a.h/2-H/2));
-   cur={r,c,k,a,sh,fw,e,close};k.onclick=()=>close();k.setAttribute('role','dialog');k.setAttribute('aria-label',nm(e));
+   cur={r,c,k,a,sh,fw,e,close};e.blur();k.onclick=()=>close();k.setAttribute('role','dialog');k.setAttribute('aria-label',nm(e));
    sh.classList.add('open');k.classList.add('go');size(k,{x,y,w:W,h:H});k.style.transform='rotateY(180deg)';e.classList.add('seen')};
   const close=now=>{if(!cur)return;const o=cur;cur=null;o.sh.classList.remove('open');
    if(now===true){o.k.remove();return}size(o.k,o.a);o.k.style.transform='rotateY(0deg)';o.k.style.pointerEvents='none';setTimeout(()=>o.k.remove(),620)};
